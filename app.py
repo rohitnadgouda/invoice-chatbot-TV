@@ -32,18 +32,36 @@ st.markdown("""
 
 # --- 2. EXACT MOCK DATA FROM INVOICE ---
 ORDER_DATA = {
-    "Item": "BIODERMA Node G Purifying shampoo",
-    "Status": "Shipped",
-    "Order_ID": "OD336636889712015100", 
-    "Invoice_Date": "27-01-2026", 
-    "Seller": "NAOS SKIN CARE INDIA PRIVATE LIMITED", 
-    "GSTIN": "29AAECN7906P1ZP", 
-    "Taxable_Value": "₹1,385.60", 
-    "SGST": "₹124.70", 
-    "CGST": "₹124.70", 
-    "GT_Charges": "₹238.00", 
-    "Platform_Fee": "₹7.00", 
-    "Grand_Total": "₹1,880.00" 
+    "Item": "SAMSUNG 8 kg Fully Automatic Front Load Washing Machine",
+    "Status": "Out for Delivery",
+    "Order_ID": "OD332422834485455100",
+    "Order_Date": "26-09-2024",
+    "Invoice_Date": "30-09-2024",
+    "Serial_Number": "05RF5PBX601336",
+    "Installation_Required": True,
+    
+    # Seller 1: Main Product & Logistics
+    "Seller_Main": "Consulting Rooms Private Limited",
+    "GSTIN_Main": "33AAGCC4236P1ZG",
+    "PAN_Main": "aagcc4236p",
+    
+    # Seller 2: Platform Services
+    "Seller_Platform": "Flipkart Internet Private Limited",
+    "GSTIN_Platform": "29AACCF0683K1ZD",
+    
+    # Financial Breakdown (Washing Machine)
+    "Gross_Product_Amount": "₹34,990.00",
+    "Discounts_Coupons": "-₹8,500.00",
+    "Product_Exchange": "-₹2,900.00",
+    "Taxable_Value_Product": "₹22,449.15",
+    "IGST_Product": "₹4,040.86",
+    "Grand_Total_Product": "₹23,590.00",
+    
+    # Additional Fees & Adjustments
+    "Offer_Handling_Fee": "₹49.00",
+    "Freight_Charges": "₹100.00",
+    "Debit_Note_Value": "₹2,900.00",
+    "Credit_Note_Value": "₹100.00"
 }
 
 # --- 3. SESSION STATE ---
@@ -82,18 +100,19 @@ def get_chatbot_model():
                 "- 'GT Charges' stands for 'Goods Transport Charges'. If asked for the full form or meaning, explicitly state 'Goods Transport Charges'."
                 
                 STRATEGIC ESCALATION & LANGUAGE RULES:
-                1. If status is 'Shipped', explain that the invoice is not ready yet. 
+                1. If status is 'Out for Delivery', explain that the invoice is not ready yet. 
                 Use variations like: 'The system is not designed to generate the invoice at this stage' 
-                or 'The official invoice will be available once the order reaches you.'
+                or 'The invoice will be available once the order reaches you.'
                 2. NO EARLY NUDGE: Do NOT offer the WhatsApp reminder in the 1st or 2nd response. 
                 3. PROBE FOR URGENCY: On the 3rd iteration, or if the customer shows desperation, 
                 ask an open-ended question to understand their urgency. 
-                4. WHATSAPP TRIGGER: Only use the WhatsApp nudge if the user's response to your probe 
+                4. INSTALLATION CLAIMS: Acknowledge the urgency if customer says the technician is waiting at the doorstep and share the invoice to customer through a link called "DOWNLOAD INVOICE".
+                5. WHATSAPP TRIGGER: Only use the WhatsApp nudge if the user's response to your probe 
                 indicates persistent, non-negotiable need. 
-                5. ZERO-COST RESOLUTION: Always prefer providing text-based tax values (GST, GT Charges) for claims first. 
-                6. NEVER use placeholders. Reject technician claims for shampoo politely.
-                7. CALL ME BACK REQUESTS: Politely decline to handover the chat to customer support agents.
-                8. NEVER suggest whatsapp reminder for call me back requests."""
+                6. ZERO-COST RESOLUTION: Always prefer providing text-based tax values (GST, GT Charges) for claims first. 
+                7. NEVER use placeholders.
+                8. CALL ME BACK REQUESTS: Politely decline to handover the chat to customer support agents.
+                9. NEVER suggest whatsapp reminder for call me back requests."""
             )
         )
     except Exception as e:
@@ -112,7 +131,7 @@ for message in st.session_state.messages:
     elif message["role"] == "user":
         st.markdown(f'<div class="user-bubble">{message["content"]}</div>', unsafe_allow_html=True)
     elif message["role"] == "product_card":
-        st.markdown(f'''<div class="product-card"><img src="https://bioderma.naosindia.in/cdn/shop/files/1_3690e0e6-b59e-48ea-932f-5f4689734042.jpg" width="50" style="margin-right:15px; border-radius:4px;"><div style="font-size:14px; color:#212121;">{ORDER_DATA["Item"]}</div></div>''', unsafe_allow_html=True)
+        st.markdown(f'''<div class="product-card"><img src="https://images.samsung.com/is/image/samsung/p6pim/in/ww12dg5b24axtl/energylabel/in-energylabel-product-ww12dg5b24axtl-550622381?$Q90_2052_1641_JPG" width="50" style="margin-right:15px; border-radius:4px;"><div style="font-size:14px; color:#212121;">{ORDER_DATA["Item"]}</div></div>''', unsafe_allow_html=True)
 
 # --- 6. CHAT INPUT & INSTANT UI LOGIC ---
 if prompt := st.chat_input("Write a message..."):
